@@ -393,11 +393,17 @@
     return Boolean(window.pywebview && window.pywebview.api);
   }
 
+  function hasAndroidBridge() {
+    return Boolean(window.YesilAdimAndroid);
+  }
+
   async function loadPersistedState() {
     try {
       let raw = null;
       if (hasPyWebView() && window.pywebview.api.load_state) {
         raw = await window.pywebview.api.load_state();
+      } else if (hasAndroidBridge() && window.YesilAdimAndroid.loadState) {
+        raw = window.YesilAdimAndroid.loadState();
       } else {
         raw = localStorage.getItem("yesiladim_state_v1");
       }
@@ -428,12 +434,25 @@
       } catch (e) {
         console.warn("Dosyaya kaydetme hatasi:", e);
       }
+    } else if (hasAndroidBridge() && window.YesilAdimAndroid.saveState) {
+      try {
+        window.YesilAdimAndroid.saveState(serialized);
+      } catch (e) {
+        console.warn("Android state kaydetme hatasi:", e);
+      }
     }
   }
 
   async function requestBoardJson(url) {
     if (hasPyWebView() && window.pywebview.api.http_get) {
       const res = await window.pywebview.api.http_get(url);
+      if (!res || !res.ok) {
+        throw new Error((res && res.error) || "Bağlantı hatası");
+      }
+      return JSON.parse(res.body);
+    }
+    if (hasAndroidBridge() && window.YesilAdimAndroid.httpGet) {
+      const res = JSON.parse(window.YesilAdimAndroid.httpGet(url));
       if (!res || !res.ok) {
         throw new Error((res && res.error) || "Bağlantı hatası");
       }

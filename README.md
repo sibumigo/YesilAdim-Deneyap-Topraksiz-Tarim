@@ -12,12 +12,13 @@ Deneyap Kart (ESP32 tabanlı) ile çalışan, hiç bilmeyenler için sıfırdan 
 - **0'dan Kurulum Rehberi & Pin Tablosu:** Fiziksel kurulum adımları, Deneyap Kart pin tablosu ve sistem şeması uygulama içinde yerleşiktir.
 - **Akıllı Hatırlatıcılar:** Su seviyesi <%25 olduğunda veya sıcaklık/ışık sınır dışına çıktığında anlık uyarı verir; özel hatırlatıcı eklemeye izin verir.
 
-## İndirme ve Kurulum (Windows)
+## İndirme ve Kurulum (Windows & Android)
 
 Hazır derlenmiş dosyaları [GitHub Releases](https://github.com/sibumigo/YesilAdim-Deneyap-Topraksiz-Tarim/releases/latest) sayfasından indirebilirsiniz:
 
-1. **Kurulum Sihirbazı (`YesilAdim_Setup_v1.0.0.exe`)** — Başlat Menüsü ve Masaüstü kısayollarıyla birlikte tam kurulum yapar (Deneyap Kart kodu ve rehber dahil).
-2. **Taşınabilir Sürüm (`YesilAdim.exe`)** — Kurulum gerektirmeden doğrudan çalışır.
+1. **Android Uygulaması (`YesilAdim.apk`)** — Android 7.0+ telefonlara doğrudan kurulur; aynı Wi-Fi ağındaki Deneyap Kart'a bağlanır ve ayarları yerel olarak saklar.
+2. **Windows Kurulum Sihirbazı (`YesilAdim_Setup_v1.0.0.exe`)** — Başlat Menüsü ve Masaüstü kısayollarıyla birlikte tam kurulum yapar (Deneyap Kart kodu ve rehber dahil).
+3. **Windows Taşınabilir Sürüm (`YesilAdim.exe`)** — Kurulum gerektirmeden doğrudan çalışır.
 
 ## Donanım ve Pin Bağlantıları
 
@@ -45,6 +46,7 @@ Detaylı montaj adımları için [2_kurulum_ve_baglanti_rehberi.md](2_kurulum_ve
 
 ## Kaynaktan Derleme (Geliştiriciler İçin)
 
+### Windows EXE ve Setup
 Gereksinimler: Python 3.12+, Edge WebView2 Runtime, Inno Setup 6.
 
 ```powershell
@@ -53,6 +55,14 @@ python -m venv .venv
 .\build.ps1
 ```
 
+### Android APK
+Gereksinimler: OpenJDK 17, Android SDK (`platforms;android-34`, `build-tools;34.0.0`).
+
+```powershell
+.\build_apk.ps1
+```
+
 Derleme çıktıları:
 - `dist\YesilAdim.exe`
 - `installer\YesilAdim_Setup_v1.0.0.exe`
+- `dist\YesilAdim.apk`
