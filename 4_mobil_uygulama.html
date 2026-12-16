@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YeşilAdım - 0'dan Topraksız Tarım Asistanı</title>
+  <style>
+    :root {
+      --primary: #15803d;
+      --primary-dark: #166534;
+      --primary-light: #dcfce7;
+      --accent: #0284c7;
+      --warn-bg: #fef3c7;
+      --warn-border: #d97706;
+      --warn-text: #78350f;
+      --danger-bg: #fee2e2;
+      --danger-border: #dc2626;
+      --danger-text: #7f1d1d;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html, body { margin: 0; padding: 0; min-height: 100vh; background: #e2e8f0; color: var(--text); }
+    body { display: flex; justify-content: center; }
+    .phone {
+      width: 100%; max-width: 560px; min-height: 100vh; background: var(--bg);
+      display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(15,23,42,0.12);
+      position: relative;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: white;
+      padding: 16px 16px 14px; border-bottom-left-radius: 18px; border-bottom-right-radius: 18px;
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    header h1 { margin: 0; font-size: 1.18rem; }
+    header p { margin: 4px 0 0; font-size: 0.82rem; opacity: 0.92; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .badge {
+      display: inline-block; background: rgba(255,255,255,0.2); padding: 3px 10px;
+      border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+    }
+    .badge.conn-demo { background: rgba(255,255,255,0.2); }
+    .badge.conn-ok { background: #22c55e; color: #052e16; }
+    .badge.conn-err { background: #ef4444; color: #ffffff; }
+    main { padding: 14px; flex: 1; padding-bottom: 84px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .card {
+      background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.05);
+    }
+    .card h3 { margin: 0 0 8px; font-size: 0.98rem; color: var(--text); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .sensor-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px;
+    }
+    .sensor-label { font-size: 0.82rem; font-weight: 600; color: #334155; }
+    .sensor-val { font-size: 1.32rem; font-weight: 700; color: var(--primary); margin: 4px 0; }
+    .sensor-note { font-size: 0.75rem; color: var(--muted); }
+    .sensor-note.ok { color: #15803d; }
+    .sensor-note.warn { color: #b45309; font-weight: 600; }
+    .sensor-note.danger { color: #dc2626; font-weight: 700; }
+    .task-item {
+      display: flex; align-items: flex-start; gap: 10px; padding: 9px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .task-item:last-child { border-bottom: none; }
+    .task-item input[type="checkbox"] { width: 19px; height: 19px; accent-color: var(--primary); margin-top: 2px; cursor: pointer; }
+    .task-done { text-decoration: line-through; color: var(--muted); }
+    .btn {
+      width: 100%; border: none; border-radius: 10px; padding: 10px 12px; font-weight: 600;
+      background: var(--primary); color: white; cursor: pointer; font-size: 0.88rem;
+      transition: opacity 0.15s ease;
+    }
+    .btn:hover { opacity: 0.93; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-outline { background: var(--primary-light); color: var(--primary); margin-top: 6px; }
+    .btn-muted { background: #e2e8f0; color: #334155; }
+    .btn-danger { background: #dc2626; color: white; }
+    .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+    .btn-row .btn { flex: 1; margin-top: 0; }
+    .btn-sm { width: auto; padding: 6px 13px; font-size: 0.82rem; border-radius: 8px; }
+    .toggle-row {
+      display: flex; justify-content: space-between; align-items: center; padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .step-pill {
+      display: inline-block; background: var(--primary-light); color: var(--primary);
+      font-weight: 700; font-size: 0.74rem; padding: 3px 8px; border-radius: 8px; margin-bottom: 6px;
+    }
+    .alert-banner {
+      background: var(--warn-bg); border-left: 4px solid var(--warn-border); padding: 10px 12px;
+      border-radius: 10px; font-size: 0.84rem; color: var(--warn-text); margin-bottom: 12px;
+    }
+    .alert-banner.danger {
+      background: var(--danger-bg); border-left-color: var(--danger-border); color: var(--danger-text);
+    }
+    .alert-banner.success {
+      background: var(--primary-light); border-left-color: var(--primary); color: #14532d;
+    }
+    .progress-wrap {
+      background: #e2e8f0; border-radius: 999px; height: 10px; overflow: hidden; margin: 8px 0 6px;
+    }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, #22c55e, #15803d); transition: width 0.25s ease;
+    }
+    .progress-meta {
+      display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); font-weight: 600;
+    }
+    nav {
+      position: fixed; bottom: 0; width: 100%; max-width: 560px; background: white;
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
+      z-index: 20;
+    }
+    nav button {
+      border: none; background: none; padding: 11px 4px; font-size: 0.76rem;
+      color: var(--muted); cursor: pointer; font-weight: 600;
+    }
+    nav button.active { color: var(--primary); border-top: 3px solid var(--primary); }
+    select, input[type="text"] {
+      width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid #cbd5e1; margin-top: 6px;
+      font-size: 0.88rem; background: white;
+    }
+    table.pin-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 6px; }
+    table.pin-table th, table.pin-table td {
+      text-align: left; padding: 7px 6px; border-bottom: 1px solid #e2e8f0;
+    }
+    table.pin-table th { color: var(--muted); font-weight: 700; background: #f8fafc; }
+    .schema-img { width: 100%; border-radius: 10px; border: 1px solid var(--border); display: block; margin-top: 8px; }
+    .muted-note { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+    .custom-rem-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 0.86rem;
+    }
+    .custom-rem-row:last-child { border-bottom: none; }
+    @media (max-width: 480px) {
+      .phone { max-width: 100%; }
+      nav { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <div class="header-top">
+      <div>
+        <h1>🌱 YeşilAdım | Deneyap Tarım</h1>
+        <p>Hiç Bilmeyenler İçin Adım Adım Topraksız Tarım</p>
+      </div>
+    </div>
+    <div class="badge-row">
+      <span class="badge" id="plantBadge">Kıvırcık Marul • Gün 4 / 35</span>
+      <span class="badge conn-demo" id="connBadge">Demo Modu</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- SEKME 1: BUGÜN YAPILACAKLAR -->
+    <section id="tab-tasks" class="section active">
+      <div class="alert-banner" id="smartReminder">
+        ⏰ <strong>Hatırlatma:</strong> Bugün saat 18:00'de hazne su seviyesini kontrol edip 1 kapak A+B besin çözeltisi ekleme zamanı!
+      </div>
+
+      <div class="card">
+        <h3>📈 Yetiştirme İlerlemesi</h3>
+        <div class="progress-meta">
+          <span id="stageLabel">Evre: Fide Dönemi</span>
+          <span id="progressPct">%11</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-fill" id="progressBar" style="width:11%;"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-muted" onclick="prevDay()">◀ Önceki Gün</button>
+          <button class="btn btn-outline" onclick="nextDay()">⏩ Sonraki Gün</button>
+          <button class="btn btn-muted" style="flex:0.65;" onclick="resetDay()">🔄 Sıfırla</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📋 Bugünün Yapılacaklar Listesi</h3>
+        <div id="taskList"></div>
+      </div>
+
+      <div class="card">
+        <h3>🌿 Hangi Bitkiyi Yetiştiriyorsun?</h3>
+        <select id="plantSelect" onchange="changePlant()">
+          <option value="marul">Kıvırcık Marul (Başlangıç İçin En Kolay - 35 Gün)</option>
+          <option value="feslegen">Fesleğen (Hızlı Büyüyen - 28 Gün)</option>
+          <option value="nane">Taze Nane (Dayanıklı - 30 Gün)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- SEKME 2: CANLI SENSÖRLER & KONTROL -->
+    <section id="tab-sensors" class="section">
+      <div class="card">
+        <h3>📡 Deneyap Kart Canlı Verileri</h3>
+        <div class="grid-2">
+          <div class="sensor-box">
+            <div class="sensor-label">🌡️ Ortam Sıcaklığı</div>
+            <div class="sensor-val" id="valTemp">22.4 °C</div>
+            <div class="sensor-note ok" id="noteTemp">İdeal aralıkta (18-24°C)</div>
+          </div>
+          <div class="sensor-box">
+            <div class="sensor-label">💧 Ortam Nemi</div>
+            <div class="sensor-val" id="valHum">%56</div>
+            <div class="sensor-note ok" id="noteHum">Bitki için uygun (%45-70)</div>
+          </div>
+          <div class="sensor-box">
+            <div class="sensor-label">☀️ Işık Seviyesi</div>
+            <div class="sensor-val" id="valLight">%72</div>
+            <div class="sensor-note ok" id="noteLight">Yeterli aydınlatma</div>
+          </div>
+          <div class="sensor-box">
+            <div class="sensor-label">🪣 Hazne Su Seviyesi</div>
+            <div class="sensor-val" id="valWater">%68</div>
+            <div class="sensor-note ok" id="noteWater">Su seviyesi iyi</div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="refreshNow()">🔄 Şimdi Güncelle</button>
+          <button class="btn btn-muted" onclick="simulateSensors()">🎲 Demo Simülasyon</button>
+        </div>
+        <div class="muted-note" id="lastSyncNote">Mod: Demo verileri gösteriliyor.</div>
+      </div>
+
+      <div class="card">
+        <h3>⚙️ Ekipman Kontrolü (Röle)</h3>
+        <div class="toggle-row">
+          <span>🤖 Otomatik Kontrol Modu</span>
+          <button class="btn btn-sm" id="btnAuto" onclick="toggleAuto()">AÇIK</button>
+        </div>
+        <div class="toggle-row">
+          <span>💦 Su Sirkülasyon Pompası</span>
+          <button class="btn btn-sm" id="btnPump" onclick="togglePump()">AÇIK</button>
+        </div>
+        <div class="toggle-row">
+          <span>💡 Bitki Yetiştirme LED'i</span>
+          <button class="btn btn-sm" id="btnLed" onclick="toggleLed()">AÇIK</button>
+        </div>
+        <div class="muted-note" id="relayHint">Otomatik mod açıkken ışık &lt;%35 ise LED, su &gt;%20 ise pompa çalışır.</div>
+      </div>
+
+      <div class="card">
+        <h3>🔌 Deneyap Kart IP Bağlantısı</h3>
+        <input type="text" id="espIp" placeholder="Örn: 192.168.1.45" />
+        <div class="btn-row">
+          <button class="btn" id="btnConnect" onclick="toggleConnection()">Karta Bağlan</button>
+        </div>
+        <div class="muted-note" id="connStatusNote">Deneyap Kart Seri Port ekranındaki IP adresini girin. Bağlandığında veriler her 5 saniyede bir otomatik yenilenir.</div>
+      </div>
+    </section>
+
+    <!-- SEKME 3: 0'DAN KURULUM REHBERİ -->
+    <section id="tab-guide" class="section">
+      <div class="card">
+        <span class="step-pill">ADIM 1 • HAZIRLIK</span>
+        <h3>1. Hazne ve Su Doldurma</h3>
+        <p style="font-size:0.86rem; color:#334155; margin:0;">Işık geçirmeyen hazneye dinlendirilmiş musluk suyu doldurun. Pompanın tamamen su içinde kaldığından emin olun.</p>
+      </div>
+      <div class="card">
+        <span class="step-pill">ADIM 2 • EKİM</span>
+        <h3>2. Fideyi Kaya Yününe Yerleştirme</h3>
+        <p style="font-size:0.86rem; color:#334155; margin:0;">Tohum veya hazır fideyi nemlendirilmiş kaya yünü küpüne yerleştirip file saksıya oturtun. Kök ucu suya değmelidir.</p>
+      </div>
+      <div class="card">
+        <span class="step-pill">ADIM 3 • BESİN</span>
+        <h3>3. Besin Çözeltisi Ekleme</h3>
+        <p style="font-size:0.86rem; color:#334155; margin:0;">Toprak olmadığı için bitki mineralleri sudan alır. Her 5 litre su için 10 ml A + 10 ml B sıvı besini karıştırın.</p>
+      </div>
+      <div class="card">
+        <span class="step-pill">ADIM 4 • HASAT</span>
+        <h3>4. İlk Hasat ve Tadım</h3>
+        <p style="font-size:0.86rem; color:#334155; margin:0;">Yaklaşık 4-5 hafta sonunda dış yapraklardan kopararak kendi yetiştirdiğiniz ürünü hasat edebilirsiniz!</p>
+      </div>
+
+      <div class="card">
+        <h3>🧩 Deneyap Kart Pin Bağlantı Tablosu</h3>
+        <table class="pin-table">
+          <thead>
+            <tr><th>Modül / Sensör</th><th>Modül Pini</th><th>Deneyap Pini</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>DHT11 Sıcaklık &amp; Nem</td><td>VCC / GND / DATA</td><td>3.3V / GND / <strong>D0</strong></td></tr>
+            <tr><td>Işık Sensörü (LDR)</td><td>VCC / GND / AO</td><td>3.3V / GND / <strong>A0</strong></td></tr>
+            <tr><td>Su Seviye Sensörü</td><td>VCC / GND / S</td><td>3.3V / GND / <strong>A1</strong></td></tr>
+            <tr><td>2 Kanal Röle (Pompa)</td><td>IN1</td><td><strong>D1</strong></td></tr>
+            <tr><td>2 Kanal Röle (LED)</td><td>IN2</td><td><strong>D2</strong></td></tr>
+            <tr><td>Röle Besleme</td><td>VCC / GND</td><td>5V / GND</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" id="schemaCard">
+        <h3>🗺️ Sistem Mimarisi Şeması</h3>
+        <img class="schema-img" src="1_sistem_semasi.png" alt="Deneyap Kart Sistem Şeması" onerror="document.getElementById('schemaCard').style.display='none';" />
+      </div>
+    </section>
+
+    <!-- SEKME 4: HATIRLATICILAR -->
+    <section id="tab-reminders" class="section">
+      <div class="card">
+        <h3>🚨 Canlı Sistem Uyarıları</h3>
+        <div id="liveAlertsBox" class="muted-note">Tüm sensör değerleri normal aralıkta.</div>
+      </div>
+
+      <div class="card">
+        <h3>🔔 Otomatik Hatırlatma Takvimi</h3>
+        <div id="builtinReminderList"></div>
+      </div>
+
+      <div class="card">
+        <h3>➕ Kendi Hatırlatıcını Ekle</h3>
+        <input type="text" id="customReminderInput" placeholder="Örn: pH değerini ölç (5.5 - 6.5)" />
+        <button class="btn btn-outline" onclick="addCustomReminder()">Hatırlatıcı Ekle</button>
+        <div id="customReminderList" style="margin-top:8px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="active" onclick="showTab('tab-tasks', this)">✅ Görevler</button>
+    <button onclick="showTab('tab-sensors', this)">📊 Sensörler</button>
+    <button onclick="showTab('tab-guide', this)">📘 Rehber</button>
+    <button onclick="showTab('tab-reminders', this)">⏰ Uyarılar</button>
+  </nav>
+</div>
+
+<script>
+  const PLANT_DATA = {
+    marul: {
+      name: "Kıvırcık Marul",
+      total: 35,
+      tasks: [
+        "Haznedeki su seviyesinin pompa üzerinde olduğunu gözle kontrol et.",
+        "Kaya yünü/sünger yuvalarının nemli olduğunu doğrula.",
+        "Uygulamadaki sıcaklık değerinin 18-24°C arasında olduğuna bak.",
+        "Yapraklarda sararma yoksa 'Bugün Her Şey Yolunda' kutusunu işaretle."
+      ]
+    },
+    feslegen: {
+      name: "Fesleğen",
+      total: 28,
+      tasks: [
+        "Yetişme LED'inin fidelerin 20-25 cm üzerinde olduğunu kontrol et.",
+        "Su sirkülasyon pompasının kökleri düzenli ıslattığını doğrula.",
+        "Ortam sıcaklığının 20-26°C aralığında kalmasını sağla.",
+        "Üst yapraklarda çiçek tomurcuğu varsa büyümeyi desteklemek için buda."
+      ]
+    },
+    nane: {
+      name: "Taze Nane",
+      total: 30,
+      tasks: [
+        "Hazne su seviyesinin %30 üzerinde olduğunu doğrula.",
+        "Köklerin sağlıklı ve beyaz renkte göründüğünü kontrol et.",
+        "Besin çözeltisinin kokusuz ve berrak olduğunu gözlemle.",
+        "Gerekiyorsa gölge yapmayan yan sürgünleri düzenle."
+      ]
+    }
+  };
+
+  const BUILTIN_REMINDERS = [
+    { id: "r_daily", title: "Her Gün 09:00", desc: "Yetiştirme ışığı ve pompa çalışma kontrolü" },
+    { id: "r_water", title: "3 Günde Bir", desc: "Hazne su seviyesi tamamlama uyarısı" },
+    { id: "r_nutrient", title: "Haftada 1 (Pazar)", desc: "Sıvı A+B besin çözeltisi yenileme hatırlatması" },
+    { id: "r_critical", title: "Anlık Uyarı", desc: "Su seviyesi %25 altına düşerse acil bildirim" }
+  ];
+
+  const DEFAULT_STATE = {
+    plant: "marul",
+    day: 4,
+    completedTasks: {},
+    pumpOn: true,
+    ledOn: true,
+    autoMode: true,
+    espIp: "",
+    remindersEnabled: { r_daily: true, r_water: true, r_nutrient: true, r_critical: true },
+    customReminders: [],
+    sensors: { temp: 22.4, hum: 56, light: 72, water: 68 }
+  };
+
+  let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  let isConnected = false;
+  let pollTimer = null;
+
+  function hasPyWebView() {
+    return Boolean(window.pywebview && window.pywebview.api);
+  }
+
+  async function loadPersistedState() {
+    try {
+      let raw = null;
+      if (hasPyWebView() && window.pywebview.api.load_state) {
+        raw = await window.pywebview.api.load_state();
+      } else {
+        raw = localStorage.getItem("yesiladim_state_v1");
+      }
+      if (raw) {
+        const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+        state = {
+          ...DEFAULT_STATE,
+          ...parsed,
+          remindersEnabled: { ...DEFAULT_STATE.remindersEnabled, ...(parsed.remindersEnabled || {}) },
+          sensors: { ...DEFAULT_STATE.sensors, ...(parsed.sensors || {}) },
+          completedTasks: parsed.completedTasks || {},
+          customReminders: Array.isArray(parsed.customReminders) ? parsed.customReminders : []
+        };
+      }
+    } catch (e) {
+      console.warn("Durum yuklenemedi:", e);
+    }
+  }
+
+  async function persistState() {
+    const serialized = JSON.stringify(state);
+    try {
+      localStorage.setItem("yesiladim_state_v1", serialized);
+    } catch (_) {}
+    if (hasPyWebView() && window.pywebview.api.save_state) {
+      try {
+        await window.pywebview.api.save_state(serialized);
+      } catch (e) {
+        console.warn("Dosyaya kaydetme hatasi:", e);
+      }
+    }
+  }
+
+  async function requestBoardJson(url) {
+    if (hasPyWebView() && window.pywebview.api.http_get) {
+      const res = await window.pywebview.api.http_get(url);
+      if (!res || !res.ok) {
+        throw new Error((res && res.error) || "Bağlantı hatası");
+      }
+      return JSON.parse(res.body);
+    }
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 4500);
+    try {
+      const resp = await fetch(url, { signal: controller.signal });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      return await resp.json();
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  function showTab(tabId, btn) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    document.getElementById(tabId).classList.add("active");
+    btn.classList.add("active");
+  }
+
+  function getGrowthStage(day, total) {
+    const ratio = day / total;
+    if (ratio <= 0.2) return "Çimlenme";
+    if (ratio <= 0.5) return "Fide Dönemi";
+    if (ratio < 1.0) return "Hızlı Gelişim";
+    return "Hasat Hazır 🎉";
+  }
+
+  function renderHeaderAndProgress() {
+    const p = PLANT_DATA[state.plant] || PLANT_DATA.marul;
+    if (state.day > p.total) state.day = p.total;
+    if (state.day < 1) state.day = 1;
+
+    document.getElementById("plantSelect").value = state.plant;
+    document.getElementById("plantBadge").innerText = `${p.name} • Gün ${state.day} / ${p.total}`;
+
+    const pct = Math.round((state.day / p.total) * 100);
+    const stage = getGrowthStage(state.day, p.total);
+    document.getElementById("stageLabel").innerText = `Evre: ${stage}`;
+    document.getElementById("progressPct").innerText = `%${pct}`;
+    document.getElementById("progressBar").style.width = `${pct}%`;
+
+    const connBadge = document.getElementById("connBadge");
+    if (isConnected && state.espIp) {
+      connBadge.innerText = `Bağlı: ${state.espIp}`;
+      connBadge.className = "badge conn-ok";
+    } else {
+      connBadge.innerText = "Demo Modu";
+      connBadge.className = "badge conn-demo";
+    }
+  }
+
+  function renderTasks() {
+    const p = PLANT_DATA[state.plant] || PLANT_DATA.marul;
+    const key = `${state.plant}-${state.day}`;
+    const doneMap = state.completedTasks[key] || {};
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    p.tasks.forEach((text, idx) => {
+      const checked = Boolean(doneMap[idx]);
+      const div = document.createElement("div");
+      div.className = "task-item";
+
+      const chk = document.createElement("input");
+      chk.type = "checkbox";
+      chk.id = `chk_${idx}`;
+      chk.checked = checked;
+
+      const label = document.createElement("label");
+      label.htmlFor = `chk_${idx}`;
+      label.style.fontSize = "0.88rem";
+      label.style.cursor = "pointer";
+      label.textContent = text;
+      if (checked) label.classList.add("task-done");
+
+      chk.addEventListener("change", () => {
+        if (!state.completedTasks[key]) state.completedTasks[key] = {};
+        state.completedTasks[key][idx] = chk.checked;
+        label.classList.toggle("task-done", chk.checked);
+        persistState();
+      });
+
+      div.appendChild(chk);
+      div.appendChild(label);
+      list.appendChild(div);
+    });
+  }
+
+  function renderSensorsAndAlerts() {
+    const s = state.sensors;
+    document.getElementById("valTemp").innerText = `${Number(s.temp).toFixed(1)} °C`;
+    document.getElementById("valHum").innerText = `%${Math.round(s.hum)}`;
+    document.getElementById("valLight").innerText = `%${Math.round(s.light)}`;
+    document.getElementById("valWater").innerText = `%${Math.round(s.water)}`;
+
+    const noteTemp = document.getElementById("noteTemp");
+    if (s.temp < 18) {
+      noteTemp.innerText = "⚠️ Düşük sıcaklık (<18°C)";
+      noteTemp.className = "sensor-note warn";
+    } else if (s.temp > 26) {
+      noteTemp.innerText = "⚠️ Yüksek sıcaklık (>26°C)";
+      noteTemp.className = "sensor-note danger";
+    } else {
+      noteTemp.innerText = "İdeal aralıkta (18-24°C)";
+      noteTemp.className = "sensor-note ok";
+    }
+
+    const noteHum = document.getElementById("noteHum");
+    if (s.hum < 40 || s.hum > 75) {
+      noteHum.innerText = "⚠️ Nem ideal aralığın dışında";
+      noteHum.className = "sensor-note warn";
+    } else {
+      noteHum.innerText = "Bitki için uygun (%45-70)";
+      noteHum.className = "sensor-note ok";
+    }
+
+    const noteLight = document.getElementById("noteLight");
+    if (s.light < 35) {
+      noteLight.innerText = "💡 Düşük ışık (LED önerilir)";
+      noteLight.className = "sensor-note warn";
+    } else {
+      noteLight.innerText = "Yeterli aydınlatma";
+      noteLight.className = "sensor-note ok";
+    }
+
+    const noteWater = document.getElementById("noteWater");
+    if (s.water < 25) {
+      noteWater.innerText = "🚨 Su seviyesi kritik (<%25)!";
+      noteWater.className = "sensor-note danger";
+    } else if (s.water < 40) {
+      noteWater.innerText = "⚠️ Su azaldı, ekleme planlayın";
+      noteWater.className = "sensor-note warn";
+    } else {
+      noteWater.innerText = "Su seviyesi iyi";
+      noteWater.className = "sensor-note ok";
+    }
+
+    const warnings = [];
+    if (s.water < 25) warnings.push(`🚨 Hazne su seviyesi %${Math.round(s.water)}! Pompanın susuz kalmaması için su ekleyin.`);
+    if (s.temp > 26 || s.temp < 18) warnings.push(`🌡️ Ortam sıcaklığı (${Number(s.temp).toFixed(1)}°C) ideal aralığın dışında.`);
+    if (s.light < 35) warnings.push(`☀️ Işık seviyesi %${Math.round(s.light)} seviyesine düştü.`);
+
+    const banner = document.getElementById("smartReminder");
+    const p = PLANT_DATA[state.plant] || PLANT_DATA.marul;
+    if (warnings.length > 0) {
+      banner.className = s.water < 25 ? "alert-banner danger" : "alert-banner";
+      banner.innerHTML = `<strong>Sistem Uyarısı:</strong> ${warnings[0]}`;
+    } else if (state.day >= p.total) {
+      banner.className = "alert-banner success";
+      banner.innerHTML = `🎉 <strong>Hasat Zamanı!</strong> ${p.name} için ${p.total} günlük süreç tamamlandı. Dış yapraklardan hasada başlayabilirsiniz.`;
+    } else if (state.day % 7 === 0) {
+      banner.className = "alert-banner";
+      banner.innerHTML = `🧪 <strong>Haftalık Besin Günü (${state.day}. Gün):</strong> 5 litre suya 10 ml A + 10 ml B besin çözeltisi ekleyin.`;
+    } else {
+      banner.className = "alert-banner";
+      banner.innerHTML = `⏰ <strong>Hatırlatma:</strong> Bugün saat 18:00'de hazne su seviyesini kontrol edip gerekirse dinlendirilmiş su ekleyin.`;
+    }
+
+    const liveBox = document.getElementById("liveAlertsBox");
+    if (warnings.length === 0) {
+      liveBox.innerText = "✅ Tüm sensör değerleri güvenli ve ideal aralıkta.";
+    } else {
+      liveBox.innerHTML = warnings.map(w => `<div style="margin-bottom:6px; color:#b91c1c; font-weight:600;">${w}</div>`).join("");
+    }
+  }
+
+  function renderRelayButtons() {
+    const btnAuto = document.getElementById("btnAuto");
+    const btnPump = document.getElementById("btnPump");
+    const btnLed = document.getElementById("btnLed");
+
+    btnAuto.innerText = state.autoMode ? "AÇIK" : "MANUEL";
+    btnAuto.style.background = state.autoMode ? "#0284c7" : "#64748b";
+
+    btnPump.innerText = state.pumpOn ? "AÇIK" : "KAPALI";
+    btnPump.style.background = state.pumpOn ? "#15803d" : "#64748b";
+
+    btnLed.innerText = state.ledOn ? "AÇIK" : "KAPALI";
+    btnLed.style.background = state.ledOn ? "#15803d" : "#64748b";
+  }
+
+  function renderReminders() {
+    const builtinWrap = document.getElementById("builtinReminderList");
+    builtinWrap.innerHTML = "";
+    BUILTIN_REMINDERS.forEach(item => {
+      const enabled = state.remindersEnabled[item.id] !== false;
+      const row = document.createElement("div");
+      row.className = "task-item";
+
+      const chk = document.createElement("input");
+      chk.type = "checkbox";
+      chk.checked = enabled;
+      chk.addEventListener("change", () => {
+        state.remindersEnabled[item.id] = chk.checked;
+        persistState();
+      });
+
+      const body = document.createElement("div");
+      body.innerHTML = `<strong>${item.title}:</strong> ${item.desc}`;
+      if (!enabled) body.classList.add("task-done");
+
+      chk.addEventListener("change", () => body.classList.toggle("task-done", !chk.checked));
+
+      row.appendChild(chk);
+      row.appendChild(body);
+      builtinWrap.appendChild(row);
+    });
+
+    const customWrap = document.getElementById("customReminderList");
+    customWrap.innerHTML = "";
+    if (state.customReminders.length === 0) {
+      customWrap.innerHTML = `<div class="muted-note">Henüz özel hatırlatıcı eklenmedi.</div>`;
+      return;
+    }
+    state.customReminders.forEach((text, idx) => {
+      const row = document.createElement("div");
+      row.className = "custom-rem-row";
+      const span = document.createElement("span");
+      span.textContent = `📌 ${text}`;
+      const delBtn = document.createElement("button");
+      delBtn.className = "btn btn-sm btn-danger";
+      delBtn.textContent = "Sil";
+      delBtn.onclick = () => {
+        state.customReminders.splice(idx, 1);
+        persistState();
+        renderReminders();
+      };
+      row.appendChild(span);
+      row.appendChild(delBtn);
+      customWrap.appendChild(row);
+    });
+  }
+
+  function addCustomReminder() {
+    const input = document.getElementById("customReminderInput");
+    const val = input.value.trim();
+    if (!val) return;
+    state.customReminders.push(val);
+    input.value = "";
+    persistState();
+    renderReminders();
+  }
+
+  function changePlant() {
+    state.plant = document.getElementById("plantSelect").value;
+    const p = PLANT_DATA[state.plant] || PLANT_DATA.marul;
+    if (state.day > p.total) state.day = p.total;
+    persistState();
+    renderHeaderAndProgress();
+    renderTasks();
+    renderSensorsAndAlerts();
+  }
+
+  function prevDay() {
+    if (state.day > 1) {
+      state.day--;
+      persistState();
+      renderHeaderAndProgress();
+      renderTasks();
+      renderSensorsAndAlerts();
+    }
+  }
+
+  function nextDay() {
+    const p = PLANT_DATA[state.plant] || PLANT_DATA.marul;
+    if (state.day < p.total) {
+      state.day++;
+      persistState();
+      renderHeaderAndProgress();
+      renderTasks();
+      renderSensorsAndAlerts();
+    }
+  }
+
+  function resetDay() {
+    state.day = 1;
+    persistState();
+    renderHeaderAndProgress();
+    renderTasks();
+    renderSensorsAndAlerts();
+  }
+
+  function applyBoardPayload(d) {
+    state.sensors = {
+      temp: Number(d.temp ?? state.sensors.temp),
+      hum: Number(d.hum ?? state.sensors.hum),
+      light: Number(d.light ?? state.sensors.light),
+      water: Number(d.water ?? state.sensors.water)
+    };
+    if (typeof d.pump === "boolean") state.pumpOn = d.pump;
+    if (typeof d.led === "boolean") state.ledOn = d.led;
+    if (typeof d.auto === "boolean") state.autoMode = d.auto;
+    const nowStr = new Date().toLocaleTimeString("tr-TR");
+    document.getElementById("lastSyncNote").innerText = `Son canlı veri: ${nowStr} (${state.espIp})`;
+    persistState();
+    renderSensorsAndAlerts();
+    renderRelayButtons();
+  }
+
+  async function fetchBoardStatus(silent = false) {
+    if (!state.espIp) return false;
+    try {
+      const data = await requestBoardJson(`http://${state.espIp}/durum`);
+      isConnected = true;
+      applyBoardPayload(data);
+      renderHeaderAndProgress();
+      document.getElementById("btnConnect").innerText = "Bağlantıyı Kes";
+      document.getElementById("connStatusNote").innerText = `${state.espIp} adresine bağlı. Veriler her 5 saniyede bir güncelleniyor.`;
+      return true;
+    } catch (err) {
+      if (!silent) {
+        alert(`Karta erişilemedi (${err.message}). Aynı Wi-Fi ağında olduğunuzdan emin olun.`);
+      }
+      document.getElementById("connBadge").innerText = "Bağlantı Hatası";
+      document.getElementById("connBadge").className = "badge conn-err";
+      return false;
+    }
+  }
+
+  async function sendControlCommand(params) {
+    if (!isConnected || !state.espIp) return;
+    const query = new URLSearchParams(params).toString();
+    try {
+      const data = await requestBoardJson(`http://${state.espIp}/kontrol?${query}`);
+      applyBoardPayload(data);
+    } catch (err) {
+      alert(`Komut gönderilemedi: ${err.message}`);
+    }
+  }
+
+  async function toggleAuto() {
+    state.autoMode = !state.autoMode;
+    if (state.autoMode) {
+      state.ledOn = state.sensors.light < 35;
+      state.pumpOn = state.sensors.water > 20;
+    }
+    renderRelayButtons();
+    persistState();
+    await sendControlCommand({ auto: state.autoMode ? "1" : "0" });
+  }
+
+  async function togglePump() {
+    state.autoMode = false;
+    state.pumpOn = !state.pumpOn;
+    renderRelayButtons();
+    persistState();
+    await sendControlCommand({ pump: state.pumpOn ? "1" : "0" });
+  }
+
+  async function toggleLed() {
+    state.autoMode = false;
+    state.ledOn = !state.ledOn;
+    renderRelayButtons();
+    persistState();
+    await sendControlCommand({ led: state.ledOn ? "1" : "0" });
+  }
+
+  function simulateSensors() {
+    if (isConnected) {
+      disconnectBoard();
+    }
+    state.sensors = {
+      temp: Number((17 + Math.random() * 11).toFixed(1)),
+      hum: Math.floor(42 + Math.random() * 34),
+      light: Math.floor(20 + Math.random() * 75),
+      water: Math.floor(15 + Math.random() * 75)
+    };
+    if (state.autoMode) {
+      state.ledOn = state.sensors.light < 35;
+      state.pumpOn = state.sensors.water > 20;
+    }
+    document.getElementById("lastSyncNote").innerText = `Demo simülasyonu güncellendi (${new Date().toLocaleTimeString("tr-TR")}).`;
+    persistState();
+    renderHeaderAndProgress();
+    renderSensorsAndAlerts();
+    renderRelayButtons();
+  }
+
+  async function refreshNow() {
+    if (isConnected && state.espIp) {
+      await fetchBoardStatus(false);
+    } else {
+      simulateSensors();
+    }
+  }
+
+  function disconnectBoard() {
+    isConnected = false;
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+    document.getElementById("btnConnect").innerText = "Karta Bağlan";
+    document.getElementById("connStatusNote").innerText = "Bağlantı kesildi. Demo modu aktif.";
+    document.getElementById("lastSyncNote").innerText = "Mod: Demo verileri gösteriliyor.";
+    renderHeaderAndProgress();
+  }
+
+  async function toggleConnection() {
+    if (isConnected) {
+      disconnectBoard();
+      return;
+    }
+    const rawIp = document.getElementById("espIp").value.trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+    if (!rawIp) {
+      alert("Lütfen Deneyap Kart IP adresini girin (Örn: 192.168.1.45).");
+      return;
+    }
+    state.espIp = rawIp;
+    persistState();
+    const ok = await fetchBoardStatus(false);
+    if (ok) {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(() => fetchBoardStatus(true), 5000);
+      alert("Deneyap Kart bağlantısı başarılı!");
+    }
+  }
+
+  async function initApp() {
+    await loadPersistedState();
+    document.getElementById("espIp").value = state.espIp || "";
+    renderHeaderAndProgress();
+    renderTasks();
+    renderSensorsAndAlerts();
+    renderRelayButtons();
+    renderReminders();
+  }
+
+  window.addEventListener("pywebviewready", async () => {
+    await initApp();
+  });
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    await initApp();
+  });
+</script>
+</body>
+</html>
